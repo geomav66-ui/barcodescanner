@@ -6,26 +6,9 @@
     <title>Barcode URL Scanner</title>
     <script src="https://unpkg.com"></script>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            margin: 20px;
-            background-color: #f4f4f9;
-        }
-        #reader {
-            width: 100%;
-            max-width: 500px;
-            margin: 0 auto;
-            border: 2px solid #333;
-            border-radius: 8px;
-            background: white;
-        }
-        #result {
-            margin-top: 20px;
-            font-size: 1.2em;
-            font-weight: bold;
-            color: #2c3e50;
-        }
+        body { font-family: Arial, sans-serif; text-align: center; margin: 20px; background-color: #f4f4f9; }
+        #reader { width: 100%; max-width: 500px; margin: 0 auto; border: 2px solid #333; border-radius: 8px; background: white; }
+        #result { margin-top: 20px; font-size: 1.2em; font-weight: bold; color: #2c3e50; }
     </style>
 </head>
 <body>
@@ -34,33 +17,144 @@
     <p>Κρατήστε το barcode EAN-128 μπροστά στην κάμερα</p>
     
     <div id="reader"></div>
-    <div id="result">Φόρτωση λίστας Excel...</div>
+    <div id="result">Φόρτωση λίστας...</div>
 
     <script>
         let barcodeMap = {};
 
-        // Φόρτωση του αρχείου data.json (μορφή πίνακα από Excel)
-        fetch('data.json')
-            .then(response => response.json())
-            .then(dataArray => {
-                // Μετατροπή του πίνακα σε αντικείμενο key-value για ακαριαία αναζήτηση
-                dataArray.forEach(item => {
-                    if(item.barcode && item.url) {
-                        barcodeMap[String(item.barcode).trim()] = item.url.trim();
-                    }
-                });
-                document.getElementById('result').innerText = "Η λίστα φορτώθηκε επιτυχώς! Έτοιμο για χρήση.";
-                startScanner();
-            })
-            .catch(error => {
-                document.getElementById('result').innerHTML = "<span style='color:red;'>Σφάλμα φόρτωσης αρχείου δεδομένων!</span>";
-                console.error(error);
+        // === ΚΑΝΕ PASTE ΤΑ ΔΕΔΟΜΕΝΑ ΣΟΥ ΑΝΑΜΕΣΑ ΣΤΑ ΑΓΚΥΛΕΣ [ ] ===
+        const rawData = [
+              {
+    "barcode": 5200252690010,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///KaisoSorbie_500gr_EYTH_1025.pdf"
+  },
+  {
+    "barcode": 5200252690027,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///KaisoSorbie_500gr_EYTH_1025.pdf"
+  },
+  {
+    "barcode": 5200252690034,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///KaisoSorbie_500gr_EYTH_1025.pdf"
+  },
+  {
+    "barcode": 5200252690041,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///KaisoSorbie_500gr_EYTH_1025.pdf"
+  },
+  {
+    "barcode": 5200252690058,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///KaisoSorbie_500gr_EYTH_1025.pdf"
+  },
+  {
+    "barcode": 5200252690065,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///PROFIL_20SG_10GR%20_60X100_0525.pdf"
+  },
+  {
+    "barcode": 5200252690072,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///PROFIL_20SG_10GR%20_60X100_0525.pdf"
+  },
+  {
+    "barcode": 5200252690089,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///PROFIL_20SG_10GR%20_60X100_0525.pdf"
+  },
+  {
+    "barcode": 5200252690096,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///PROFIL_20SG_10GR%20_60X100_0525.pdf"
+  },
+  {
+    "barcode": 5200252690102,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///PROFIL_20SG_10GR%20_60X100_0525.pdf"
+  },
+  {
+    "barcode": 5200252690119,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///PROFIL_20SG_10GR%20_60X100_0525.pdf"
+  },
+  {
+    "barcode": 5200252690126,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///PROFIL%20Extra%205%20SL%201%20LITR%20270X140%201025%2090126%20QRT%201025.pdf"
+  },
+  {
+    "barcode": 5200252690133,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///PROFIL%20Extra%205%20SL%201%20LITR%20270X140%201025%2090126%20QRT%201025.pdf"
+  },
+  {
+    "barcode": 5200252690140,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///PROFIL%20Extra%205%20SL%201%20LITR%20270X140%201025%2090126%20QRT%201025.pdf"
+  },
+  {
+    "barcode": 5200252690157,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///PROFIL%20Extra%205%20SL%201%20LITR%20270X140%201025%2090126%20QRT%201025.pdf"
+  },
+  {
+    "barcode": 5200252690164,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///PROFIL%20Extra%205%20SL%201%20LITR%20270X140%201025%2090126%20QRT%201025.pdf"
+  },
+  {
+    "barcode": 5200252690171,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///CARNADINE_1L_1025.pdf"
+  },
+  {
+    "barcode": 5200252690188,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///CARNADINE_1L_1025.pdf"
+  },
+  {
+    "barcode": 5200252690195,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///CARNADINE_1L_1025.pdf"
+  },
+  {
+    "barcode": 5200252690201,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///CARNADINE_1L_1025.pdf"
+  },
+  {
+    "barcode": 5200252690218,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///TEPPEKI%2050WG%20500GR%20290X153_0426.pdf"
+  },
+  {
+    "barcode": 5200252690225,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///TEPPEKI%2050WG%20500GR%20290X153_0426.pdf"
+  },
+  {
+    "barcode": 5200252690232,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///TEPPEKI%2050WG%20500GR%20290X153_0426.pdf"
+  },
+  {
+    "barcode": 5200252690249,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///TEPPEKI%2050WG%20500GR%20290X153_0426.pdf"
+  },
+  {
+    "barcode": 5200252690256,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///TEPPEKI%2050WG%20500GR%20290X153_0426.pdf"
+  },
+  {
+    "barcode": 5200252690263,
+    "url": "https://www.efthymiadis.gr/inst/redestos/gallery///TEPPEKI%2050WG%20500GR%20290X153_0426.pdf"
+  },
+        ];
+        // ========================================================
+
+        // Επεξεργασία των δεδομένων απευθείας στη μνήμη
+        try {
+            rawData.forEach(item => {
+                // Έλεγχος για μικρά ή κεφαλαία ονόματα στηλών (barcode/Barcode, url/URL)
+                const bCode = item.barcode || item.Barcode || item.BARCODE;
+                const bUrl = item.url || item.Url || item.URL;
+                
+                if(bCode && bUrl) {
+                    barcodeMap[String(bCode).trim()] = String(bUrl).trim();
+                }
             });
+            
+            document.getElementById('result').innerText = "Η λίστα φορτώθηκε! Έτοιμο για σκανάρισμα.";
+            startScanner();
+        } catch(e) {
+            document.getElementById('result').innerHTML = "<span style='color:red;'>Σφάλμα στη δομή των δεδομένων!</span>";
+        }
 
         function startScanner() {
-            let html5QrcodeScanner = new Html5QrcodeScanner(
-                "reader", { fps: 10, qrbox: { width: 280, height: 160 } }
-            );
+            let html5QrcodeScanner = new Html5QrcodeScanner("reader", { 
+                fps: 10, 
+                qrbox: { width: 280, height: 160 },
+                experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+            });
             html5QrcodeScanner.render(onScanSuccess);
         }
 
@@ -72,7 +166,7 @@
                 document.getElementById('result').innerHTML += "<br><span style='color:green;'>Βρέθηκε! Ανακατεύθυνση...</span>";
                 window.location.href = barcodeMap[cleanBarcode];
             } else {
-                document.getElementById('result').innerHTML += "<br><span style='color:red;'>Δεν υπάρχει στο Excel!</span>";
+                document.getElementById('result').innerHTML += "<br><span style='color:red;'>Δεν υπάρχει στη λίστα!</span>";
             }
         }
     </script>
