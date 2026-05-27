@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barcode URL Scanner</title>
+    <script src="https://unpkg.com"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 20px;
+            background-color: #f4f4f9;
+        }
+        #reader {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background: white;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Barcode to URL Scanner</h1>
+    <p>Κρατήστε το barcode EAN-128 μπροστά στην κάμερα</p>
+    
+    <div id="reader"></div>
+    <div id="result">Φόρτωση λίστας Excel...</div>
+
+    <script>
+        let barcodeMap = {};
+
+        // Φόρτωση του αρχείου data.json (μορφή πίνακα από Excel)
+        fetch('data.json')
+            .then(response => response.json())
+            .then(dataArray => {
+                // Μετατροπή του πίνακα σε αντικείμενο key-value για ακαριαία αναζήτηση
+                dataArray.forEach(item => {
+                    if(item.barcode && item.url) {
+                        barcodeMap[String(item.barcode).trim()] = item.url.trim();
+                    }
+                });
+                document.getElementById('result').innerText = "Η λίστα φορτώθηκε επιτυχώς! Έτοιμο για χρήση.";
+                startScanner();
+            })
+            .catch(error => {
+                document.getElementById('result').innerHTML = "<span style='color:red;'>Σφάλμα φόρτωσης αρχείου δεδομένων!</span>";
+                console.error(error);
+            });
+
+        function startScanner() {
+            let html5QrcodeScanner = new Html5QrcodeScanner(
+                "reader", { fps: 10, qrbox: { width: 280, height: 160 } }
+            );
+            html5QrcodeScanner.render(onScanSuccess);
+        }
+
+        function onScanSuccess(decodedText) {
+            const cleanBarcode = decodedText.trim();
+            document.getElementById('result').innerText = `Barcode: ${cleanBarcode}`;
+            
+            if (barcodeMap[cleanBarcode]) {
+                document.getElementById('result').innerHTML += "<br><span style='color:green;'>Βρέθηκε! Ανακατεύθυνση...</span>";
+                window.location.href = barcodeMap[cleanBarcode];
+            } else {
+                document.getElementById('result').innerHTML += "<br><span style='color:red;'>Δεν υπάρχει στο Excel!</span>";
+            }
+        }
+    </script>
+</body>
+</html>
